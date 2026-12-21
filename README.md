@@ -83,6 +83,8 @@ The same value rounded to the nearest 20%, matching the capacity figure shown in
 ### Login Issues
 If you're unable to log in, verify your credentials using the Emerald mobile app or web portal first.
 
+If Emerald rejects your saved password after setup, Home Assistant asks you to re-authenticate: open the prompt and enter the new password. The integration keeps retrying in the meantime, and reloading it or a successful retry of its setup dismisses the prompt. If you have changed your email address, use **Reconfigure** on the integration instead.
+
 ### No Data Appearing
 If the integration connects but no water heater entities appear, check that your Emerald account has active devices and that you have the correct permissions.
 

@@ -10,6 +10,9 @@ workflows:
         - 'actions/setup-python@v7.1.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/test.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-python@v7.1.0'
     '.github/workflows/validate.yml':
         - 'actions/checkout@v7.0.1'
         - 'hacs/action@main'

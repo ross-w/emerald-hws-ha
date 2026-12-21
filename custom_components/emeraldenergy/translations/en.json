@@ -2,7 +2,8 @@
     "config": {
         "abort": {
             "already_configured": "Device is already configured",
-            "reconfigure_successful": "Reconfiguration was successful"
+            "reconfigure_successful": "Reconfiguration was successful",
+            "reauth_successful": "Re-authentication was successful"
         },
         "error": {
             "cannot_connect": "Failed to connect",
@@ -30,6 +31,13 @@
                     "connection_timeout": "Connection timeout in minutes (default: 720)",
                     "health_check": "Health check interval in minutes (default: 60)",
                     "enable_energy_monitoring": "Create energy usage sensors"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Emerald rejected your password",
+                "description": "Emerald refused the password saved for {account}. If you have changed it in the Emerald app, enter the new one here.\n\nHome Assistant keeps retrying with the saved password in the meantime. If your email address has changed, close this and choose Reconfigure on the integration instead.",
+                "data": {
+                    "password": "Password for Emerald app"
                 }
             }
         }

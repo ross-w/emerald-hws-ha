@@ -43,6 +43,8 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
     }
 )
 
+STEP_REAUTH_DATA_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): str})
+
 
 def _login(config: Mapping[str, Any]) -> None:
     """Build an EmeraldHWS client and check the credentials are accepted.
@@ -169,8 +171,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         Also takes a new username, for an Emerald account whose email address has
         changed, provided the new login still sees this entry's heat pumps.
 
-        Setup retries a refused sign-in rather than raising ConfigEntryAuthFailed,
-        so nothing prompts the user to come here; the retry message names it.
+        A rejected password normally prompts for a new one through the reauth step
+        below. This is the only route for a changed email address, and for a sign-in
+        refused without an HTTP 401/403, whose repair issue sends the user here.
         """
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
@@ -220,6 +223,38 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     if k != CONF_PASSWORD
                 },
             ),
+            errors=errors,
+        )
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> FlowResult:
+        """Handle Emerald rejecting the saved credentials."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Ask for the account's new password and check it before saving it."""
+        entry = self._get_reauth_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                await validate_input(self.hass, {**entry.data, **user_input})
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            except Exception:  # pylint: disable=broad-except
+                _LOGGER.exception("Unexpected exception")
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates=user_input
+                )
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=STEP_REAUTH_DATA_SCHEMA,
+            description_placeholders={"account": entry.data[CONF_USERNAME]},
             errors=errors,
         )
 

@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from emerald_hws import EmeraldError
 from emerald_hws.emeraldhws import EmeraldHWS
 
 from .const import (
@@ -156,6 +157,15 @@ class EmeraldEnergySensor(SensorEntity):
             else:
                 _LOGGER.warning(f"Failed to get daily energy for {self._hws_uuid}")
                 self._attr_native_value = None
+            if not self._attr_available:
+                _LOGGER.info("Contact with %s restored", self._attr_name)
+            self._attr_available = True
+        except EmeraldError as err:
+            # Status reads connect first if the client is not set up, and raise if
+            # that fails. Logged on the first failure only, not on every poll.
+            if self._attr_available:
+                _LOGGER.warning("Lost contact with %s: %s", self._attr_name, err)
+            self._attr_available = False
         except Exception as e:
             _LOGGER.error(f"Error updating energy value for {self._hws_uuid}: {e}")
             self._attr_native_value = None

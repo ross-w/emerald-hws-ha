@@ -20,6 +20,13 @@
           "health_check": "Health check interval in minutes (default: 60)",
           "enable_energy_monitoring": "Create energy usage sensors"
         }
+      },
+      "reauth_confirm": {
+        "title": "Emerald rejected your password",
+        "description": "Emerald refused the password saved for {account}. If you have changed it in the Emerald app, enter the new one here.\n\nHome Assistant keeps retrying with the saved password in the meantime. If your email address has changed, close this and choose Reconfigure on the integration instead.",
+        "data": {
+          "password": "Password for Emerald app"
+        }
       }
     },
     "error": {
@@ -31,7 +38,8 @@
     },
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
-      "reconfigure_successful": "[%key:common::config_flow::abort::reconfigure_successful%]"
+      "reconfigure_successful": "[%key:common::config_flow::abort::reconfigure_successful%]",
+      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]"
     }
   },
   "issues": {
