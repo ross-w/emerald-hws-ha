@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import PurePath
 from typing import Any
 
+from emerald_hws import EmeraldAuthError
 from emerald_hws.emeraldhws import EmeraldHWS
 
 from .const import (
@@ -126,11 +127,18 @@ def signal_update(entry_id: str) -> str:
     return f"{DOMAIN}_{entry_id}_update"
 
 
-def create_hws(config: Mapping[str, Any]) -> EmeraldHWS:
+def create_hws(
+    config: Mapping[str, Any],
+    auth_error_callback: Callable[[EmeraldAuthError], None] | None = None,
+) -> EmeraldHWS:
     """Build an EmeraldHWS client from config entry data or config flow input.
 
     Blocking: constructing EmeraldHWS reaches into awsiotsdk/awscrt, which imports a
     compiled extension and does blocking work, so only call this from the executor.
+
+    auth_error_callback is told when Emerald rejects the credentials (HTTP 401/403)
+    while the client reconnects in the background, where there is no caller to raise
+    to. It runs on a thread of the library's own, possibly more than once.
     """
     return EmeraldHWS(
         config.get(CONF_USERNAME),
@@ -139,4 +147,5 @@ def create_hws(config: Mapping[str, Any]) -> EmeraldHWS:
             CONF_CONNECTION_TIMEOUT, DEFAULT_CONNECTION_TIMEOUT
         ),
         health_check_minutes=config.get(CONF_HEALTH_CHECK, DEFAULT_HEALTH_CHECK),
+        auth_error_callback=auth_error_callback,
     )

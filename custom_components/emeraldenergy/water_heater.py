@@ -4,6 +4,7 @@ import logging
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
+from emerald_hws import EmeraldError
 from homeassistant import config_entries
 from homeassistant.components.water_heater import (
     STATE_ECO,
@@ -49,8 +50,8 @@ def _call_hws(action: str, func, *args) -> None:
             "not applied."
         ) from err
     except Exception as err:
-        # emerald_hws raises bare Exceptions for an unknown unit or a missing
-        # MQTT client, so there is no narrower type to catch here.
+        # Mostly EmeraldConnectionError, when the broker is unreachable or refuses
+        # us, but anything else must fail the service call just as cleanly.
         raise HomeAssistantError(
             f"Failed to send '{action}' to the Emerald hot water system: {err}"
         ) from err
@@ -293,15 +294,26 @@ class EmeraldWaterHeater(WaterHeaterEntity):
     def update(self):
         """Update with values from HWS."""
         _LOGGER.info("emeraldhws: updating internal state from module")
-        state = self._emerald_hws.getFullStatus(self._hws_uuid)
+        try:
+            state = self._emerald_hws.getFullStatus(self._hws_uuid)
 
-        if state is not None:
-            self._current_temperature = state.get("last_state").get("temp_current")
-            self._target_temperature = state.get("last_state").get("temp_set")
-            self._running = self._emerald_hws.isOn(self._hws_uuid)
-            self._current_mode = self._emerald_hws.currentMode(self._hws_uuid)
-            self._is_heating = self._emerald_hws.isHeating(self._hws_uuid)
-        return
+            if state is not None:
+                self._current_temperature = state.get("last_state").get("temp_current")
+                self._target_temperature = state.get("last_state").get("temp_set")
+                self._running = self._emerald_hws.isOn(self._hws_uuid)
+                self._current_mode = self._emerald_hws.currentMode(self._hws_uuid)
+                self._is_heating = self._emerald_hws.isHeating(self._hws_uuid)
+        except EmeraldError as err:
+            # Status reads connect first if the client is not set up, and raise if
+            # that fails. Logged on the first failure only, not on every poll.
+            if self._attr_available:
+                _LOGGER.warning("Lost contact with %s: %s", self._name, err)
+            self._attr_available = False
+            return
+
+        if not self._attr_available:
+            _LOGGER.info("Contact with %s restored", self._name)
+        self._attr_available = True
 
     async def async_update(self) -> None:
         """Update the water heater state."""
