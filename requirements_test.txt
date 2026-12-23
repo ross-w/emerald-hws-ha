@@ -1,5 +1,5 @@
 # Needs Python 3.14, which current Home Assistant releases require.
-emerald_hws==0.2.0
+emerald_hws==0.2.1
 pytest-homeassistant-custom-component==0.13.375
 # The version that Home Assistant release pins in its package_constraints.txt. Pip
 # installs a newer one otherwise, which breaks the test plugin's own fixtures.
