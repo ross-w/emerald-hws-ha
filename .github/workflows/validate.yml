@@ -19,11 +19,12 @@ on:
 
 permissions: {}
 
-# hassfest and hacs/action track branches (neither project tags releases) and the
-# real logic runs from floating container images. They are locked in actions.lock
-# and ignored by Dependabot; refresh with `gh actions-lock --relock`.
+# actions.lock pins the hassfest and HACS actions themselves, but not the floating
+# container images they run. hacs/action tracks main as its last tagged release is from
+# 2022, and is ignored by Dependabot; refresh with `gh actions-lock --relock`.
 jobs:
   hassfest: # https://developers.home-assistant.io/blog/2020/04/16/hassfest
+    # Job name is listed in REQUIRED_CHECKS in dependabot-auto-merge.yml
     name: "Hassfest Validation"
     runs-on: "ubuntu-latest"
     permissions:
@@ -35,9 +36,10 @@ jobs:
           persist-credentials: false
 
       - name: "Run hassfest validation"
-        uses: "home-assistant/actions/hassfest@master"
+        uses: "home-assistant/actions/hassfest@2026.11.0"
 
   hacs: # https://github.com/hacs/action
+    # Job name is listed in REQUIRED_CHECKS in dependabot-auto-merge.yml
     name: "HACS Validation"
     runs-on: "ubuntu-latest"
     permissions:

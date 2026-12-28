@@ -18,7 +18,7 @@ permissions: {}
 
 jobs:
   ruff:
-    # Job name is referenced by checkName in dependabot-auto-merge.yml
+    # Job name is listed in REQUIRED_CHECKS in dependabot-auto-merge.yml
     name: "Ruff"
     runs-on: "ubuntu-latest"
     permissions:

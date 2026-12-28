@@ -18,6 +18,7 @@ permissions: {}
 
 jobs:
   pytest:
+    # Job name is listed in REQUIRED_CHECKS in dependabot-auto-merge.yml
     name: "Pytest"
     runs-on: "ubuntu-latest"
     permissions:

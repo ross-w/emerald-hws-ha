@@ -1,0 +1,27 @@
+name: "Verify lockfile"
+
+on:
+  push:
+    branches:
+      - "main"
+  pull_request:
+    branches:
+      - "main"
+
+permissions: {}
+
+jobs:
+  verify:
+    # Job name is listed in REQUIRED_CHECKS in dependabot-auto-merge.yml
+    name: "Verify actions.lock"
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout the repository"
+        uses: "actions/checkout@v7.0.1"
+        with:
+          persist-credentials: false
+
+      - name: "Verify actions.lock"
+        uses: "github/gh-actions-lock@verify/v0.5.1"

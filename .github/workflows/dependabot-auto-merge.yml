@@ -17,6 +17,7 @@ jobs:
     # Use the PR author rather than github.actor (the last actor to trigger the run)
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
+      checks: read
       contents: write
       pull-requests: write
     # Every step is pinned to the head SHA this run was triggered for, so a stale run
@@ -49,18 +50,40 @@ jobs:
 
           echo "allowed=$ALLOWED" >> "$GITHUB_OUTPUT"
 
+      # Fails, and so blocks the merge, unless every check below succeeds on this head
       - name: Wait for status checks
         if: steps.check-files.outputs.allowed == 'true'
-        uses: fountainhead/action-wait-for-check@v1.2.0
-        id: wait-for-checks
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Ruff
-          ref: ${{ github.event.pull_request.head.sha }}
-          timeoutSeconds: 600
+        timeout-minutes: 15
+        env:
+          # Job names from the lint, test, validate and verify-lockfile workflows
+          REQUIRED_CHECKS: >-
+            ["Ruff", "Pytest", "Hassfest Validation", "HACS Validation", "Verify actions.lock"]
+        run: |
+          while true; do
+            # One "<conclusion>: <name>" line per required check, using its newest run.
+            # Checks that are missing or unfinished are pending; API errors are retried.
+            STATE=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+              | jq -r --argjson required "$REQUIRED_CHECKS" '
+                [.check_runs[] | select(.app.slug == "github-actions")] as $runs
+                | $required[] as $name
+                | ([$runs[] | select(.name == $name)] | max_by(.id)) as $run
+                | "\($run.conclusion // "pending"): \($name)"') || STATE=""
+            echo "${STATE:-Could not read checks, retrying}"
+
+            if [[ -n "$STATE" ]]; then
+              if grep -qvE '^(success|pending): ' <<< "$STATE"; then
+                echo "::error::A required check did not succeed, not merging"
+                exit 1
+              fi
+              if ! grep -q '^pending: ' <<< "$STATE"; then
+                exit 0
+              fi
+            fi
+            sleep 15
+          done
 
       - name: Auto-merge Dependabot PR
-        if: steps.check-files.outputs.allowed == 'true' && steps.wait-for-checks.outputs.conclusion == 'success'
+        if: steps.check-files.outputs.allowed == 'true'
         run: |
           # --match-head-commit: refuse if the PR head has moved since this run was triggered
           gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" --repo "$REPO" "$PR_NUMBER"

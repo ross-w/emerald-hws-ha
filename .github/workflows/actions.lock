@@ -3,8 +3,7 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/dependabot-auto-merge.yml':
-        - 'fountainhead/action-wait-for-check@v1.2.0'
+    '.github/workflows/dependabot-auto-merge.yml': []
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
@@ -16,7 +15,10 @@ workflows:
     '.github/workflows/validate.yml':
         - 'actions/checkout@v7.0.1'
         - 'hacs/action@main'
-        - 'home-assistant/actions@master'
+        - 'home-assistant/actions@2026.11.0'
+    '.github/workflows/verify-lockfile.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -28,18 +30,18 @@ dependencies:
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         owner_id: 44036562
         repo_id: 192625525
-    'fountainhead/action-wait-for-check@v1.2.0':
-        ref: 'v1.2.0'
-        commit: 'sha1-5a908a24814494009c4bb27c242ea38c93c593be'
-        owner_id: 25503917
-        repo_id: 233649566
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'hacs/action@main':
         ref: 'main'
         commit: 'sha1-1ebf01c408f29afcb6406bd431bc98fd8cbb15aa'
         owner_id: 56713226
         repo_id: 309086557
-    'home-assistant/actions@master':
-        ref: 'master'
-        commit: 'sha1-86d4564712fa02543c808e3a693dd04f9d3f8361'
+    'home-assistant/actions@2026.11.0':
+        ref: '2026.11.0'
+        commit: 'sha1-07f46fd2e19967768b5fd3000f91f857452b767c'
         owner_id: 13844975
         repo_id: 173703505
