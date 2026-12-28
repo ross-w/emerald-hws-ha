@@ -8,10 +8,8 @@ updates:
     cooldown:
       default-days: 3
     ignore:
-      # These track branches (@master/@main) as neither project tags releases, and their
-      # real logic runs from floating container images. Bumps were pure noise from unrelated
-      # monorepo commits. They stay locked in actions.lock; refresh with `gh actions-lock --relock`.
-      - dependency-name: "home-assistant/actions*"
+      # Tracks @main as its last tagged release is from 2022. It stays locked in actions.lock;
+      # refresh with `gh actions-lock --relock`.
       - dependency-name: "hacs/action"
 
   - package-ecosystem: "pip"
